@@ -18,13 +18,14 @@ export async function readJson(name, fallback) {
   requireStorage()
 
   if (useBlob) {
-    const { head } = await import('@vercel/blob')
+    const { head, BlobNotFoundError } = await import('@vercel/blob')
     try {
       const blob = await head(`data/${name}.json`)
       const response = await fetch(`${blob.url}?t=${Date.now()}`, { cache: 'no-store' })
       return response.ok ? await response.json() : fallback
     } catch (error) {
-      if (error?.name === 'BlobNotFoundError') return fallback
+      // The error's name is just "Error", so match on its class.
+      if (error instanceof BlobNotFoundError) return fallback
       throw error
     }
   }
