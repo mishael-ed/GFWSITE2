@@ -3,7 +3,9 @@ import path from 'node:path'
 
 // On Vercel the data lives in Blob storage. Locally (no token) it is saved to a
 // git-ignored .data folder so the admin can be tried out without any setup.
-const useBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN)
+// Vercel names the token BLOB_READ_WRITE_TOKEN, or <prefix>_READ_WRITE_TOKEN when the store was connected with a custom prefix.
+const token = process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN_READ_WRITE_TOKEN
+const useBlob = Boolean(token)
 const localRoot = path.join(process.cwd(), '.data')
 
 function requireStorage() {
@@ -20,7 +22,7 @@ export async function readJson(name, fallback) {
   if (useBlob) {
     const { head, BlobNotFoundError } = await import('@vercel/blob')
     try {
-      const blob = await head(`data/${name}.json`)
+      const blob = await head(`data/${name}.json`, { token })
       const response = await fetch(`${blob.url}?t=${Date.now()}`, { cache: 'no-store' })
       return response.ok ? await response.json() : fallback
     } catch (error) {
@@ -46,6 +48,7 @@ export async function writeJson(name, data) {
     const { put } = await import('@vercel/blob')
     await put(`data/${name}.json`, body, {
       access: 'public',
+      token,
       contentType: 'application/json',
       addRandomSuffix: false,
       allowOverwrite: true,
@@ -65,6 +68,7 @@ export async function saveImage(buffer, filename, contentType) {
     const { put } = await import('@vercel/blob')
     const blob = await put(`uploads/${filename}`, buffer, {
       access: 'public',
+      token,
       contentType,
       addRandomSuffix: false,
       cacheControlMaxAge: 31536000,
