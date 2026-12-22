@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { adminApi, uploadImage } from './adminApi'
 import { AdminButton, Message, ui } from './adminUi'
+import AdminComments from './AdminComments'
 
 let nextKey = 0
 const newKey = () => `block-${nextKey++}`
@@ -200,11 +201,22 @@ function AdminBlogs({ onLogout }) {
   const [blogs, setBlogs] = useState(null)
   const [editing, setEditing] = useState(undefined) // undefined = list, null = new, object = existing
   const [error, setError] = useState('')
+  const [views, setViews] = useState({})
+  const [builtIn, setBuiltIn] = useState([])
+  const [comments, setComments] = useState([])
+  const [openComments, setOpenComments] = useState(null) // slug whose comments are showing
 
-  const load = () =>
+  const load = () => {
     adminApi.getBlogs()
       .then((data) => setBlogs(data.blogs))
       .catch((err) => { setBlogs([]); setError(err.message) })
+    adminApi.getViews()
+      .then((data) => { setViews(data.views); setBuiltIn(data.builtIn) })
+      .catch((err) => { if (err.status === 401) onLogout() })
+    adminApi.getAllComments()
+      .then((data) => setComments(data.comments))
+      .catch((err) => { if (err.status === 401) onLogout() })
+  }
 
   useEffect(() => { load() }, [])
 
@@ -228,6 +240,35 @@ function AdminBlogs({ onLogout }) {
       setError(err.message)
     }
   }
+
+  const commentsFor = (slug) => comments.filter((item) => item.slug === slug).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+
+  const stats = (slug) => {
+    const count = commentsFor(slug).length
+    return (
+      <p style={ui.hint}>
+        {(views[slug] || 0).toLocaleString()} {views[slug] === 1 ? 'view' : 'views'} · {count} {count === 1 ? 'comment' : 'comments'}
+      </p>
+    )
+  }
+
+  const commentsToggle = (slug) => (
+    <AdminButton small onClick={() => setOpenComments(openComments === slug ? null : slug)}>
+      {openComments === slug ? 'Hide comments' : `Comments (${commentsFor(slug).length})`}
+    </AdminButton>
+  )
+
+  const commentsPanel = (slug) =>
+    openComments === slug && (
+      <div style={{ flexBasis: '100%' }}>
+        <AdminComments
+          comments={commentsFor(slug)}
+          onLogout={onLogout}
+          onChange={(updated) => setComments((list) => list.map((item) => (item.id === updated.id ? updated : item)))}
+          onRemoved={(id) => setComments((list) => list.filter((item) => item.id !== id))}
+        />
+      </div>
+    )
 
   if (editing !== undefined) {
     return <Editor key={editing?.id ?? 'new'} initial={editing} onLogout={onLogout} onClose={() => { setEditing(undefined); load() }} />
@@ -254,15 +295,40 @@ function AdminBlogs({ onLogout }) {
             <div style={{ flex: 1, minWidth: '180px' }}>
               <strong style={{ fontFamily: 'Modern Sans', fontSize: '17px' }}>{blog.title}</strong>
               <p style={ui.hint}>{new Date(blog.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+              {stats(blog.slug)}
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <a href={`/blogs/${blog.slug}`} target="_blank" rel="noreferrer" style={{ fontFamily: 'Modern Sans', fontWeight: 'bold', fontSize: '13px', color: '#000000', alignSelf: 'center' }}>View</a>
+              {commentsToggle(blog.slug)}
               <AdminButton small onClick={() => edit(blog)}>Edit</AdminButton>
               <AdminButton small variant="danger" onClick={() => remove(blog)}>Delete</AdminButton>
             </div>
+            {commentsPanel(blog.slug)}
           </div>
         ))}
       </div>
+
+      {builtIn.length > 0 && (
+        <>
+          <h3 style={{ ...ui.heading, color: '#009a2e', fontSize: '30px', margin: '40px 0 6px' }}>BUILT-IN BLOGS</h3>
+          <p style={{ ...ui.hint, marginBottom: '14px' }}>These three are part of the website itself, so they can't be edited or deleted here. You can still see their views and manage their comments.</p>
+          <div style={{ display: 'grid', gap: '14px' }}>
+            {builtIn.map((blog) => (
+              <div key={blog.slug} style={{ ...ui.card, boxShadow: 'none', padding: '12px', display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'center' }}>
+                <div style={{ flex: 1, minWidth: '180px' }}>
+                  <strong style={{ fontFamily: 'Modern Sans', fontSize: '17px' }}>{blog.title}</strong>
+                  {stats(blog.slug)}
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <a href={`/blogs/${blog.slug}`} target="_blank" rel="noreferrer" style={{ fontFamily: 'Modern Sans', fontWeight: 'bold', fontSize: '13px', color: '#000000', alignSelf: 'center' }}>View</a>
+                  {commentsToggle(blog.slug)}
+                </div>
+                {commentsPanel(blog.slug)}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </section>
   )
 }

@@ -100,8 +100,18 @@ export default route(
     async DELETE(req, res) {
       const id = query(req).get('id')
       const blogs = await readData('blogs', [])
-      if (!blogs.some((item) => item.id === id)) throw fail(404, 'Blog not found.')
+      const blog = blogs.find((item) => item.id === id)
+      if (!blog) throw fail(404, 'Blog not found.')
       await writeJson('blogs', blogs.filter((item) => item.id !== id))
+
+      // Its comments and view count go with it.
+      const comments = await readData('comments', [])
+      if (comments.some((item) => item.slug === blog.slug)) await writeJson('comments', comments.filter((item) => item.slug !== blog.slug))
+      const views = await readData('views', {})
+      if (blog.slug in views) {
+        delete views[blog.slug]
+        await writeJson('views', views)
+      }
       send(res, 200, { ok: true })
     },
   },

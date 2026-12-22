@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Nav from './Nav'
 import Footer from './Footer'
+import BlogEngagement from './BlogEngagement'
 
 const paragraphStyle = {
   fontFamily: 'Modern Sans',
@@ -58,7 +59,7 @@ function SeaTurtleFestivalPage() {
       <div style={{ flex: 1 }}>
         <div style={{ paddingBottom: '20px' }}><Nav /></div>
 
-        <main className="content-page" style={{ maxWidth: '800px', margin: '0 auto', padding: '60px 80px 150px' }}>
+        <main className="content-page" style={{ maxWidth: '800px', margin: '0 auto', padding: '60px 80px 60px' }}>
           <Link to="/blogs" style={{ display: 'inline-block', fontFamily: 'Modern Sans', color: '#000000', fontWeight: 'bold', fontSize: '15px', textDecoration: 'none', marginBottom: '30px' }}>
             ← Back to Blogs
           </Link>
@@ -154,6 +155,7 @@ function SeaTurtleFestivalPage() {
             A big thank you to Mr. Chinedu, Greenfingers, the organizers, and every student who took part. If this day taught us one thing, it's that protecting sea turtles starts with small choices, like keeping our beaches clean and our trash where it belongs.
           </p>
         </main>
+        <BlogEngagement slug="sea-turtle-festival" />
       </div>
 
       <Footer />

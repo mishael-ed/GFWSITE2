@@ -62,6 +62,12 @@ export const adminApi = {
   saveBlog: (blog) =>
     request('/api/blogs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(blog) }),
   deleteBlog: (id) => request(`/api/blogs?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  getViews: () => request('/api/views'),
+  getAllComments: () => request('/api/comments'),
+  replyToComment: (id, reply) =>
+    request('/api/comments', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, reply }) }),
+  deleteComment: (id) => request(`/api/comments?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
 }
 
 // Shrinks big phone photos in the browser first so uploads are quick and pages stay light.

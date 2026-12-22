@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Nav from './Nav'
 import Footer from './Footer'
+import BlogEngagement from './BlogEngagement'
 
 const paragraphStyle = {
   fontFamily: 'Modern Sans',
@@ -48,7 +49,7 @@ function DynamicBlogPage() {
       <div style={{ flex: 1 }}>
         <div style={{ paddingBottom: '20px' }}><Nav /></div>
 
-        <main className="content-page" style={{ maxWidth: '800px', margin: '0 auto', padding: '60px 80px 150px' }}>
+        <main className="content-page" style={{ maxWidth: '800px', margin: '0 auto', padding: '60px 80px 60px' }}>
           <Link to="/blogs" style={{ display: 'inline-block', fontFamily: 'Modern Sans', color: '#000000', fontWeight: 'bold', fontSize: '15px', textDecoration: 'none', marginBottom: '30px' }}>
             ← Back to Blogs
           </Link>
@@ -86,6 +87,7 @@ function DynamicBlogPage() {
             </article>
           )}
         </main>
+        {status === 'ready' && <BlogEngagement slug={slug} />}
       </div>
 
       <Footer />

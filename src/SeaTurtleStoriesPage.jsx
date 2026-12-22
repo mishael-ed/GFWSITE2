@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Nav from './Nav'
 import Footer from './Footer'
+import BlogEngagement from './BlogEngagement'
 
 const paragraphStyle = {
   fontFamily: 'Modern Sans',
@@ -131,7 +132,7 @@ function SeaTurtleStoriesPage() {
       <div style={{ flex: 1 }}>
         <div style={{ paddingBottom: '20px' }}><Nav /></div>
 
-        <main className="content-page" style={{ maxWidth: '1000px', margin: '0 auto', padding: '60px 48px 140px' }}>
+        <main className="content-page" style={{ maxWidth: '1000px', margin: '0 auto', padding: '60px 48px 60px' }}>
           <Link to="/blogs" style={{ display: 'inline-block', fontFamily: 'Modern Sans', color: '#000000', fontWeight: 'bold', fontSize: '15px', textDecoration: 'none', marginBottom: '28px' }}>
             ← Back to Blogs
           </Link>
@@ -194,6 +195,7 @@ function SeaTurtleStoriesPage() {
             ))}
           </section>
         </main>
+        <BlogEngagement slug="sea-turtle-stories" />
       </div>
 
       <Footer />
